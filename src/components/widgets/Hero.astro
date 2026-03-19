@@ -1,0 +1,101 @@
+---
+import Button from '../ui/Button.astro';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  ctaText?: string;
+  ctaHref?: string;
+}
+
+const { title, subtitle, ctaText = 'Get Started', ctaHref = '#' } = Astro.props;
+
+// Split title into individual characters for staggered reveal.
+const titleChars = [...title];
+---
+
+<section class="relative flex min-h-[80vh] items-center justify-center overflow-hidden px-6">
+  {/* Decorative background elements — subtle parallax layers. */}
+  <div class="hero-bg-circle absolute -top-32 -right-32 h-[500px] w-[500px] rounded-full bg-[var(--color-beni-50)] opacity-40 dark:bg-[var(--color-beni-700)] dark:opacity-10 blur-3xl" aria-hidden="true"></div>
+  <div class="hero-bg-circle-2 absolute -bottom-24 -left-24 h-[400px] w-[400px] rounded-full bg-[var(--color-kinshu-50)] opacity-30 dark:bg-[var(--color-kinshu-600)] dark:opacity-10 blur-3xl" aria-hidden="true"></div>
+
+  {/* Decorative vertical line — ink brush stroke feel. */}
+  <div class="hero-brush-line absolute left-1/2 top-8 h-16 w-px bg-gradient-to-b from-transparent via-[var(--accent)] to-transparent opacity-0" aria-hidden="true"></div>
+
+  <div class="hero-content mx-auto max-w-4xl text-center">
+    <h1 class="hero-title font-serif text-5xl font-bold tracking-tight text-[var(--text-primary)] md:text-7xl overflow-hidden">
+      {titleChars.map((char, i) => (
+        <span
+          class="hero-char inline-block"
+          style={`display:inline-block;${char === ' ' ? 'width:0.3em;' : ''}`}
+        >{char === ' ' ? '\u00A0' : char}</span>
+      ))}
+    </h1>
+    {subtitle && (
+      <p class="hero-subtitle mt-[var(--spacing-ma-md)] text-xl text-[var(--text-secondary)] md:text-2xl leading-relaxed">
+        {subtitle}
+      </p>
+    )}
+    <div class="hero-cta mt-[var(--spacing-ma-lg)]">
+      <Button href={ctaHref} size="lg">{ctaText}</Button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+
+  document.addEventListener('astro:page-load', () => {
+    const heroTitle = document.querySelector('.hero-title');
+    if (!heroTitle) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+      // Background elements float in with parallax-style depth.
+      tl.fromTo('.hero-bg-circle',
+        { scale: 0.6, opacity: 0 },
+        { scale: 1, opacity: 0.4, duration: 1.8, ease: 'power2.out' }, 0)
+        .fromTo('.hero-bg-circle-2',
+        { scale: 0.6, opacity: 0 },
+        { scale: 1, opacity: 0.3, duration: 2, ease: 'power2.out' }, 0.2);
+
+      // Brush line sweeps down.
+      tl.fromTo('.hero-brush-line',
+        { opacity: 0, scaleY: 0 },
+        { opacity: 1, scaleY: 1, duration: 0.6, ease: 'power2.inOut' }, 0.3);
+
+      // Character-by-character title reveal — calligraphy-style stagger.
+      const chars = heroTitle.querySelectorAll('.hero-char');
+      tl.fromTo(chars,
+        { opacity: 0, y: 60, rotateX: -90 },
+        {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          duration: 0.8,
+          stagger: { each: 0.04, ease: 'power2.in' },
+        }, 0.5);
+
+      // Subtitle slides up with a gentle fade.
+      tl.fromTo('.hero-subtitle',
+        { opacity: 0, y: 30, filter: 'blur(8px)' },
+        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9 }, '-=0.3');
+
+      // CTA scales in with a spring.
+      tl.fromTo('.hero-cta',
+        { opacity: 0, y: 20, scale: 0.85 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(2)' }, '-=0.4');
+
+      // Subtle floating animation on background elements.
+      gsap.to('.hero-bg-circle', {
+        y: -20, duration: 4, repeat: -1, yoyo: true, ease: 'sine.inOut',
+      });
+      gsap.to('.hero-bg-circle-2', {
+        y: 15, duration: 5, repeat: -1, yoyo: true, ease: 'sine.inOut',
+      });
+    });
+
+    document.addEventListener('astro:before-swap', () => ctx.revert(), { once: true });
+  });
+</script>

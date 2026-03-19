@@ -1,0 +1,77 @@
+---
+import { cn } from '../../utils/cn';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  class?: string;
+}
+
+const { headings, class: className } = Astro.props;
+
+// Filter to h2 and h3 only.
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{tocHeadings.length > 0 && (
+  <nav
+    aria-label="Table of contents"
+    class={cn('rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--surface)] p-[var(--spacing-ma-md)]', className)}
+  >
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">
+      Contents
+    </h2>
+    <ol class="space-y-1.5 text-sm" id="toc-list">
+      {tocHeadings.map((heading) => (
+        <li class={heading.depth === 3 ? 'ml-4' : ''}>
+          <a
+            href={`#${heading.slug}`}
+            class="toc-link block py-0.5 text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors leading-snug"
+            data-slug={heading.slug}
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const tocLinks = document.querySelectorAll<HTMLAnchorElement>('.toc-link');
+    if (tocLinks.length === 0) return;
+
+    const headingElements: HTMLElement[] = [];
+    tocLinks.forEach((link) => {
+      const slug = link.dataset.slug;
+      if (slug) {
+        const el = document.getElementById(slug);
+        if (el) headingElements.push(el);
+      }
+    });
+
+    function updateActive() {
+      let current = '';
+      for (const heading of headingElements) {
+        const rect = heading.getBoundingClientRect();
+        if (rect.top <= 120) {
+          current = heading.id;
+        }
+      }
+      tocLinks.forEach((link) => {
+        const isActive = link.dataset.slug === current;
+        link.classList.toggle('text-[var(--accent)]', isActive);
+        link.classList.toggle('font-medium', isActive);
+      });
+    }
+
+    window.addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+  });
+</script>

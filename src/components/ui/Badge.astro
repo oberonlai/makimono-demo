@@ -1,0 +1,29 @@
+---
+import { cn } from '../../utils/cn';
+
+interface Props {
+  variant?: 'default' | 'accent' | 'muted';
+  class?: string;
+}
+
+const { variant = 'default', class: className } = Astro.props;
+
+const variantClasses: Record<string, string> = {
+  default:
+    'bg-[var(--surface-hover)] text-[var(--text-secondary)] border border-[var(--border-color)]',
+  accent:
+    'bg-[var(--accent-soft)] text-[var(--accent-strong)] border border-[var(--line-strong)]',
+  muted:
+    'bg-[var(--bg-secondary)] text-[var(--text-muted)]',
+};
+
+const classes = cn(
+  'inline-flex items-center rounded-[var(--radius-full)] px-2.5 py-0.5 text-xs font-medium',
+  variantClasses[variant],
+  className,
+);
+---
+
+<span class={classes}>
+  <slot />
+</span>

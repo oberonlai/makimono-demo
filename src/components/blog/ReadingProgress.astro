@@ -1,0 +1,28 @@
+---
+// Reading progress bar — fixed to top of viewport, scroll-linked.
+---
+
+<div
+  class="reading-progress fixed top-0 left-0 z-50 h-0.5 bg-[var(--accent)] origin-left"
+  style="transform: scaleX(0);"
+  aria-hidden="true"
+></div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const bar = document.querySelector<HTMLElement>('.reading-progress');
+    const article = document.querySelector('article');
+    if (!bar || !article) return;
+
+    function updateProgress() {
+      const rect = article!.getBoundingClientRect();
+      const totalHeight = article!.scrollHeight - window.innerHeight;
+      const scrolled = -rect.top;
+      const progress = Math.min(Math.max(scrolled / totalHeight, 0), 1);
+      bar!.style.transform = `scaleX(${progress})`;
+    }
+
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+  });
+</script>

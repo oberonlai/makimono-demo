@@ -1,0 +1,86 @@
+---
+title: "Getting Started with Astro: A Beginner's Guide"
+description: "Learn how to build fast, content-focused websites with Astro. This guide covers installation, project structure, and your first component."
+date: 2026-02-15
+image: "/images/blog/astro-guide.jpg"
+imageAlt: "Astro framework logo with code editor background"
+author: "Hanko Studio"
+tags: ["astro", "tutorial", "web development"]
+---
+
+## Why Astro?
+
+Astro is a modern web framework designed for building fast, content-focused websites. Unlike traditional SPAs, Astro ships zero JavaScript by default — only hydrating interactive components when needed.
+
+### Key Benefits
+
+- **Performance First**: Static HTML output with optional client-side hydration.
+- **Framework Agnostic**: Use React, Vue, Svelte, or just plain HTML.
+- **Content Collections**: Type-safe content management built into the framework.
+- **Island Architecture**: Interactive components load independently.
+
+## Installation
+
+Getting started with Astro takes just one command:
+
+```bash
+npm create astro@latest
+```
+
+This launches the interactive setup wizard that guides you through project creation.
+
+## Project Structure
+
+A typical Astro project follows this structure:
+
+```
+src/
+├── components/    # Reusable UI components
+├── content/       # Content collections (blog, docs)
+├── layouts/       # Page layouts
+├── pages/         # File-based routing
+└── styles/        # Global styles
+```
+
+## Your First Component
+
+Astro components use a `.astro` extension with a familiar HTML-like syntax:
+
+```astro
+---
+// Component Script (runs at build time)
+const greeting = "Hello, World!";
+---
+
+<h1>{greeting}</h1>
+
+<style>
+  h1 {
+    color: var(--accent);
+    font-family: var(--font-serif);
+  }
+</style>
+```
+
+The frontmatter fence (`---`) separates server-side logic from the template. Variables defined in the script are available in the template using curly braces.
+
+## Content Collections
+
+One of Astro's most powerful features is Content Collections. Define a schema once, and get type-safe content throughout your site:
+
+```typescript
+import { defineCollection, z } from 'astro:content';
+
+const blog = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    tags: z.array(z.string()),
+  }),
+});
+```
+
+## What's Next?
+
+In the next post, we'll explore how to add animations with GSAP and create engaging scroll-based interactions. Stay tuned!

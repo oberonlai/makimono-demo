@@ -1,0 +1,18 @@
+---
+title: API Content Patterns
+description: Model reference pages around endpoints, examples, parameters, and migration notes.
+section: Patterns
+order: 1
+---
+
+## Endpoint framing
+
+Start with the endpoint label, then describe intent in one sentence before diving into payload shape, edge cases, and examples.
+
+## Parameter handling
+
+Group parameters by path, query, and body. Readers should not need to infer where values belong.
+
+## Error states
+
+Reserve a final section for retry logic, auth failures, and migration notes. This keeps the page useful when something goes wrong in production.

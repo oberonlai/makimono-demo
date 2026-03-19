@@ -1,0 +1,122 @@
+---
+title: "Building Accessible Components in Astro"
+description: "A practical guide to creating inclusive, WCAG-compliant components with Astro. Covers semantic HTML, ARIA patterns, and keyboard navigation."
+date: 2026-03-14
+image: "/images/blog/accessibility.jpg"
+imageAlt: "Diverse group of people using various devices to browse the web"
+author: "Hanko Studio"
+tags: ["accessibility", "astro", "web development"]
+---
+
+## Accessibility is Not Optional
+
+Building accessible websites isn't just about compliance — it's about ensuring everyone can use what we create. In Astro, good accessibility starts with the framework's HTML-first approach.
+
+## Semantic HTML Foundation
+
+Astro's static HTML output gives us a head start. Use the right elements for the right job:
+
+```astro
+---
+// Good: semantic elements
+---
+<article>
+  <header>
+    <h1>{title}</h1>
+    <time datetime={date.toISOString()}>{formattedDate}</time>
+  </header>
+  <main>
+    <slot />
+  </main>
+  <footer>
+    <nav aria-label="Post tags">
+      {tags.map(tag => <a href={`/tags/${tag}`}>{tag}</a>)}
+    </nav>
+  </footer>
+</article>
+```
+
+## Focus Management
+
+Interactive components need proper focus handling:
+
+```astro
+---
+// Modal with focus trap
+---
+<div
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-title"
+>
+  <h2 id="modal-title">{title}</h2>
+  <div class="modal-content">
+    <slot />
+  </div>
+  <button autofocus>Close</button>
+</div>
+```
+
+### Key Focus Patterns
+
+1. **Modals**: Trap focus within the dialog.
+2. **Menus**: Arrow key navigation between items.
+3. **Skip links**: Allow keyboard users to bypass navigation.
+4. **Focus visible**: Always show focus indicators.
+
+```css
+/* Never remove focus outlines — style them */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+```
+
+## Color and Contrast
+
+Our Japanese-inspired palette meets WCAG AA contrast requirements:
+
+| Combination | Ratio | Grade |
+|-------------|-------|-------|
+| Ink 900 on Paper 50 | 15.2:1 | AAA |
+| Beni 500 on Paper 50 | 4.8:1 | AA |
+| Paper 100 on Ink 900 | 13.8:1 | AAA |
+
+Always verify contrast when customizing the theme's color tokens.
+
+## Motion and Animation
+
+Respect user preferences for reduced motion:
+
+```typescript
+const prefersReducedMotion = window.matchMedia(
+  '(prefers-reduced-motion: reduce)'
+).matches;
+
+if (!prefersReducedMotion) {
+  gsap.from(element, { opacity: 0, y: 40 });
+} else {
+  gsap.set(element, { opacity: 1 });
+}
+```
+
+In GSAP, you can also use `gsap.matchMedia()`:
+
+```typescript
+gsap.matchMedia().add(
+  '(prefers-reduced-motion: no-preference)',
+  () => {
+    // Animations here only run when motion is OK.
+  }
+);
+```
+
+## Testing Your Work
+
+1. **Keyboard only**: Navigate your site without a mouse.
+2. **Screen reader**: Test with VoiceOver (Mac) or NVDA (Windows).
+3. **axe DevTools**: Browser extension for automated checks.
+4. **Lighthouse**: Audit accessibility score in Chrome DevTools.
+
+Accessibility is a journey, not a destination. Start with semantic HTML, add ARIA where needed, and test regularly.

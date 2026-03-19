@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  apiSections,
+  changelogSummary,
+  docSections,
+  footerLinks,
+  heroHighlights,
+  homePanels,
+  navLinks,
+  siteDescription,
+  siteName,
+  siteTagline,
+} from '../data/site';
+
+function withBase(href: string): string {
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return href === '/' ? `${baseUrl}/` : `${baseUrl}/${href.replace(/^\//, '')}`;
+}
+---
+
+<BaseLayout
+  title="Makimono Documentation Theme"
+  description={siteDescription}
+  navLinks={navLinks}
+  footerLinks={footerLinks}
+  siteName={siteName}
+>
+  <section class="hero-shell">
+    <div class="hero-panel" data-hero>
+      <div class="hero-copy">
+        <p class="eyebrow">Documentation Theme</p>
+        <h1 class="hero-title">{siteTagline}</h1>
+        <p class="hero-lead">{siteDescription}</p>
+        <div class="hero-actions">
+          <a href={withBase('/docs')} class="button button--primary">Read the Docs</a>
+          <a href={withBase('/api-reference')} class="button button--ghost">Browse API</a>
+        </div>
+      </div>
+      <div class="scroll-card">
+        <div class="scroll-card__rail"></div>
+        <div class="scroll-card__body">
+          <p class="eyebrow">Highlights</p>
+          <ul class="hero-list">
+            {heroHighlights.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-shell page-shell--tight">
+    <div class="feature-grid">
+      {homePanels.map((panel) => (
+        <article class="feature-card" data-reveal>
+          <p class="eyebrow">{panel.eyebrow}</p>
+          <h2>{panel.title}</h2>
+          <p>{panel.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="page-shell">
+    <div class="section-heading" data-reveal>
+      <p class="eyebrow">Chapter Map</p>
+      <h2>Every route is organized like a manuscript chapter with its own pace and local wayfinding.</h2>
+    </div>
+    <div class="chapter-grid">
+      {docSections.map((section) => (
+        <article class="chapter-card" data-reveal>
+          <p class="eyebrow">{section.eyebrow}</p>
+          <h3>{section.title}</h3>
+          <div class="chapter-list">
+            {section.items.map((item) => (
+              <a href={withBase(item.href)} class="chapter-link">
+                <strong>{item.title}</strong>
+                <span>{item.description}</span>
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="page-shell">
+    <div class="section-heading" data-reveal>
+      <p class="eyebrow">Reference Surface</p>
+      <h2>API layouts tuned for long sessions, examples, and migration-oriented reading.</h2>
+    </div>
+    <div class="api-grid">
+      {apiSections.map((section) => (
+        <article class="api-card" data-reveal>
+          <p class="eyebrow">{section.endpoint}</p>
+          <h3>{section.title}</h3>
+          <p>{section.body}</p>
+          <ul>
+            {section.bullets.map((bullet) => <li>{bullet}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="page-shell">
+    <div class="section-heading" data-reveal>
+      <p class="eyebrow">Recent Releases</p>
+      <h2>Release notes treated like editorial inserts instead of flat version logs.</h2>
+    </div>
+    <div class="release-grid">
+      {changelogSummary.map((release) => (
+        <article class="release-card" data-reveal>
+          <p class="eyebrow">v{release.version}</p>
+          <h3>{release.title}</h3>
+          <p>{release.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  async function initHomeMotion() {
+    const hero = document.querySelector('[data-hero]');
+    if (!(hero instanceof HTMLElement)) return;
+
+    const { loadGsap } = await import('../utils/animations');
+    const gsap = await loadGsap();
+    if (!gsap) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.hero-copy > *, .scroll-card',
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' },
+      );
+    }, hero);
+
+    document.addEventListener('astro:before-swap', () => ctx.revert(), { once: true });
+  }
+
+  document.addEventListener('astro:page-load', initHomeMotion);
+  initHomeMotion();
+</script>

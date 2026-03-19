@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { docSections, footerLinks, navLinks, siteName } from '../../data/site';
+
+function withBase(href: string): string {
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return href === '/' ? `${baseUrl}/` : `${baseUrl}/${href.replace(/^\//, '')}`;
+}
+---
+
+<BaseLayout
+  title="Documentation"
+  description="Explore the Makimono documentation chapters."
+  navLinks={navLinks}
+  footerLinks={footerLinks}
+  siteName={siteName}
+>
+  <section class="page-shell">
+    <div class="section-heading">
+      <p class="eyebrow">Documentation</p>
+      <h1>Browse chapters by section, then drop into the manuscript view.</h1>
+    </div>
+    <div class="chapter-grid">
+      {docSections.map((section) => (
+        <article class="chapter-card">
+          <p class="eyebrow">{section.eyebrow}</p>
+          <h2>{section.title}</h2>
+          <div class="chapter-list">
+            {section.items.map((item) => (
+              <a href={withBase(item.href)} class="chapter-link">
+                <strong>{item.title}</strong>
+                <span>{item.description}</span>
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

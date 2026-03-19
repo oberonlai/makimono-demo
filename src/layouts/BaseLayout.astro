@@ -1,0 +1,183 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/base.css';
+import Navigation from '../components/ui/Navigation.astro';
+import Footer from '../components/ui/Footer.astro';
+import { docSections } from '../data/site';
+
+interface NavLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  siteName?: string;
+  navLinks?: NavLink[];
+  footerLinks?: NavLink[];
+}
+
+const {
+  title,
+  description = '',
+  siteName = 'Makimono',
+  navLinks = [],
+  footerLinks = [],
+} = Astro.props;
+
+const searchEntries = docSections.flatMap((section) =>
+  section.items.map((item) => ({
+    title: item.title,
+    href: item.href,
+    section: section.title,
+    description: item.description,
+  })),
+);
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title.includes(siteName) ? title : `${title} - ${siteName}`}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <ClientRouter />
+  </head>
+  <body>
+    <div class="site-grain"></div>
+    <div class="site-aura"></div>
+    <div class="search-overlay" data-search-overlay hidden>
+      <div class="search-panel">
+        <div class="search-panel__header">
+          <p class="eyebrow">Search</p>
+          <button type="button" class="search-close" data-search-toggle aria-label="Close search">Close</button>
+        </div>
+        <input
+          type="search"
+          class="search-input"
+          placeholder="Search chapters, patterns, and guides"
+          data-search-input
+        />
+        <div class="search-results" data-search-results></div>
+      </div>
+    </div>
+    <Navigation siteName={siteName} links={navLinks} />
+    <main>
+      <slot />
+    </main>
+    <Footer siteName={siteName} links={footerLinks} />
+
+    <script define:vars={{ searchEntries, baseUrl }} is:inline>
+      (() => {
+        const storageKey = 'makimono-theme';
+
+        const withBase = (href) => {
+          const trimmedBase = baseUrl.replace(/\/$/, '');
+          return href === '/' ? `${trimmedBase}/` : `${trimmedBase}/${href.replace(/^\//, '')}`;
+        };
+
+        const applyTheme = (mode) => {
+          document.documentElement.dataset.theme = mode;
+          document.documentElement.style.colorScheme = mode;
+        };
+
+        const initTheme = () => {
+          const stored = localStorage.getItem(storageKey);
+          const mode = stored === 'dark' || stored === 'light'
+            ? stored
+            : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          applyTheme(mode);
+          document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
+            if (toggle.dataset.bound === 'true') return;
+            toggle.dataset.bound = 'true';
+            toggle.addEventListener('click', () => {
+              const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+              localStorage.setItem(storageKey, next);
+              applyTheme(next);
+            });
+          });
+        };
+
+        const initSearch = () => {
+          const overlay = document.querySelector('[data-search-overlay]');
+          const input = document.querySelector('[data-search-input]');
+          const results = document.querySelector('[data-search-results]');
+          const toggles = document.querySelectorAll('[data-search-toggle]');
+          if (!overlay || !input || !results) return;
+
+          const render = (query = '') => {
+            const normalized = query.trim().toLowerCase();
+            const matches = searchEntries.filter((entry) => {
+              if (!normalized) return true;
+              return [entry.title, entry.section, entry.description].some((field) =>
+                field.toLowerCase().includes(normalized),
+              );
+            });
+
+            results.innerHTML = matches
+              .map(
+                (entry) => `
+                  <a class="search-result" href="${withBase(entry.href)}">
+                    <span class="eyebrow">${entry.section}</span>
+                    <strong>${entry.title}</strong>
+                    <span>${entry.description}</span>
+                  </a>
+                `,
+              )
+              .join('');
+          };
+
+          const toggle = () => {
+            const open = !overlay.hasAttribute('hidden');
+            if (open) {
+              overlay.setAttribute('hidden', '');
+            } else {
+              overlay.removeAttribute('hidden');
+              render(input.value);
+              requestAnimationFrame(() => input.focus());
+            }
+          };
+
+          toggles.forEach((toggleButton) => {
+            if (toggleButton.dataset.bound === 'true') return;
+            toggleButton.dataset.bound = 'true';
+            toggleButton.addEventListener('click', toggle);
+          });
+
+          if (input.dataset.bound !== 'true') {
+            input.dataset.bound = 'true';
+            input.addEventListener('input', (event) => render(event.currentTarget.value));
+          }
+
+          document.addEventListener('keydown', (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+              event.preventDefault();
+              toggle();
+            }
+            if (event.key === 'Escape' && !overlay.hasAttribute('hidden')) {
+              overlay.setAttribute('hidden', '');
+            }
+          });
+
+          render('');
+        };
+
+        const init = () => {
+          initTheme();
+          initSearch();
+        };
+
+        document.addEventListener('astro:page-load', init);
+        document.addEventListener('astro:after-swap', init);
+        init();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { apiSections, footerLinks, navLinks, siteName } from '../data/site';
+---
+
+<BaseLayout
+  title="API Reference"
+  description="Reference pages for the Makimono documentation theme."
+  navLinks={navLinks}
+  footerLinks={footerLinks}
+  siteName={siteName}
+>
+  <section class="page-shell">
+    <div class="section-heading">
+      <p class="eyebrow">API Reference</p>
+      <h1>A reference layout that keeps endpoints, examples, and implementation notes aligned.</h1>
+    </div>
+    <div class="api-grid">
+      {apiSections.map((section) => (
+        <article class="api-card">
+          <p class="eyebrow">{section.endpoint}</p>
+          <h2>{section.title}</h2>
+          <p>{section.body}</p>
+          <ul>
+            {section.bullets.map((bullet) => <li>{bullet}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+    <div class="doc-body api-body">
+      <h2 id="document-endpoint">Document Endpoint</h2>
+      <p>Use this pattern when you need full document rendering plus navigation metadata in one request.</p>
+      <pre><code class="language-bash">curl -X GET https://api.example.com/v1/documents/authoring-docs \
+  -H 'Accept: application/json' \
+  -H 'Authorization: Bearer $TOKEN'</code></pre>
+      <h2 id="search-endpoint">Search Endpoint</h2>
+      <p>Search uses weighted ranking so titles and headings win over body matches, which keeps results closer to user intent.</p>
+      <pre><code class="language-json">{`{
+  "query": "sidebar keyboard shortcuts",
+  "limit": 5,
+  "sectionBoost": ["Guides", "Patterns"]
+}`}</code></pre>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,121 @@
+---
+title: "Scroll Animations with GSAP and ScrollTrigger"
+description: "Master scroll-driven animations using GSAP ScrollTrigger. Learn to create engaging, performant scroll experiences."
+date: 2026-03-10
+image: "/images/blog/gsap-scroll.jpg"
+imageAlt: "Animation timeline visualization with scroll markers"
+author: "Hanko Studio"
+tags: ["gsap", "animation", "javascript", "tutorial"]
+---
+
+## Why GSAP for Scroll Animations?
+
+GSAP (GreenSock Animation Platform) is the industry standard for web animations. Combined with its ScrollTrigger plugin, it offers precise control over scroll-driven experiences with excellent performance.
+
+### Benefits Over CSS-Only Approaches
+
+- **Fine-grained control**: Scrub animations to scroll position.
+- **Performance**: Hardware-accelerated transforms with automatic optimization.
+- **Cross-browser**: Consistent behavior across all modern browsers.
+- **Debugging**: Visual markers and timeline inspection tools.
+
+## Setting Up ScrollTrigger
+
+First, import and register the plugin:
+
+```typescript
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+```
+
+## Basic Fade-In on Scroll
+
+The most common scroll animation — elements fade in as they enter the viewport:
+
+```typescript
+gsap.from('.fade-in', {
+  opacity: 0,
+  y: 40,
+  duration: 0.8,
+  stagger: 0.15,
+  scrollTrigger: {
+    trigger: '.fade-in-container',
+    start: 'top 80%',
+    end: 'bottom 20%',
+  },
+});
+```
+
+## Scrub Animations
+
+Scrub ties animation progress directly to scroll position:
+
+```typescript
+gsap.to('.parallax-image', {
+  y: -100,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.parallax-section',
+    start: 'top bottom',
+    end: 'bottom top',
+    scrub: true,
+  },
+});
+```
+
+## Staggered Card Reveals
+
+Perfect for blog grids and card layouts:
+
+```typescript
+gsap.from('.blog-card', {
+  opacity: 0,
+  y: 60,
+  duration: 0.6,
+  stagger: {
+    amount: 0.4,
+    from: 'start',
+  },
+  scrollTrigger: {
+    trigger: '.card-grid',
+    start: 'top 75%',
+  },
+});
+```
+
+## Reading Progress Indicator
+
+A scroll-linked progress bar for blog posts:
+
+```typescript
+gsap.to('.reading-progress', {
+  scaleX: 1,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: 'article',
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: 0.3,
+  },
+});
+```
+
+## Performance Tips
+
+1. **Animate transforms only**: Stick to `x`, `y`, `scale`, `rotation`, and `opacity`.
+2. **Use `will-change` sparingly**: GSAP handles this automatically.
+3. **Batch ScrollTriggers**: Use `ScrollTrigger.batch()` for repeated elements.
+4. **Clean up**: Always kill ScrollTriggers when components unmount.
+
+```typescript
+// Astro cleanup pattern
+document.addEventListener('astro:before-swap', () => {
+  ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+});
+```
+
+## What's Next?
+
+Combine these techniques with Astro's island architecture for optimal performance — load GSAP only on pages that need it, keeping your static pages lightning fast.

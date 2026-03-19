@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { footerLinks, navLinks, siteName } from '../../data/site';
+
+const releases = (await getCollection('changelog')).sort(
+  (left, right) => right.data.date.valueOf() - left.data.date.valueOf(),
+);
+---
+
+<BaseLayout
+  title="Changelog"
+  description="Release notes for the Makimono documentation theme."
+  navLinks={navLinks}
+  footerLinks={footerLinks}
+  siteName={siteName}
+>
+  <section class="page-shell">
+    <div class="section-heading">
+      <p class="eyebrow">Changelog</p>
+      <h1>Release notes presented as chapter inserts with upgrade context.</h1>
+    </div>
+    <div class="release-grid">
+      {releases.map((release) => (
+        <article class="release-card">
+          <p class="eyebrow">{release.data.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+          <h2>v{release.data.version} - {release.data.title}</h2>
+          <p>{release.data.summary}</p>
+          <a class="button button--ghost" href={`${import.meta.env.BASE_URL}changelog/#${release.id}`}>Jump to notes</a>
+        </article>
+      ))}
+    </div>
+    <div class="doc-body changelog-body">
+      {releases.map((release) => (
+        <section id={release.id} class="release-entry">
+          <p class="eyebrow">v{release.data.version}</p>
+          <h2>{release.data.title}</h2>
+          <p>{release.body}</p>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

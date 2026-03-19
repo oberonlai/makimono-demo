@@ -1,0 +1,65 @@
+---
+interface NavLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  siteName?: string;
+  links?: NavLink[];
+}
+
+const { siteName = 'Makimono', links = [] } = Astro.props;
+const currentPath = normalizePath(Astro.url.pathname);
+
+function withBase(href: string): string {
+  if (/^(?:[a-z]+:)?\/\//i.test(href) || href.startsWith('#')) return href;
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return href === '/' ? `${baseUrl}/` : `${baseUrl}/${href.replace(/^\//, '')}`;
+}
+
+function normalizePath(path: string): string {
+  if (!path || path === '/') return '/';
+  return path.replace(/\/+$/, '') || '/';
+}
+
+function isActiveLink(href: string): boolean {
+  const target = normalizePath(href);
+  if (target === '/') return currentPath === '/';
+  return currentPath === target || currentPath.startsWith(`${target}/`);
+}
+---
+
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <a href={import.meta.env.BASE_URL} class="brand-mark">
+      <span class="brand-mark__seal">巻</span>
+      <span>
+        <span class="brand-mark__eyebrow">Documentation Theme</span>
+        <span class="brand-mark__name">{siteName}</span>
+      </span>
+    </a>
+
+    <div class="site-nav__links">
+      {links.map((link) => (
+        <a
+          href={withBase(link.href)}
+          class:list={['nav-link', isActiveLink(link.href) && 'is-active']}
+          aria-current={isActiveLink(link.href) ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+
+    <div class="site-nav__actions">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle color theme">
+        Theme
+      </button>
+      <button type="button" class="search-trigger" data-search-toggle aria-label="Open search">
+        Search
+        <span>⌘K</span>
+      </button>
+    </div>
+  </div>
+</nav>

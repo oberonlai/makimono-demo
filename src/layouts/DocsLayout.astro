@@ -1,0 +1,136 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ReadingProgress from '../components/blog/ReadingProgress.astro';
+import TableOfContents from '../components/blog/TableOfContents.astro';
+import { docSections, footerLinks, navLinks, siteName } from '../data/site';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  section: string;
+  headings?: Heading[];
+  currentPath: string;
+}
+
+const { title, description, section, headings = [], currentPath } = Astro.props;
+
+function withBase(href: string): string {
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return href === '/' ? `${baseUrl}/` : `${baseUrl}/${href.replace(/^\//, '')}`;
+}
+
+const breadcrumbParts = currentPath.split('/').filter(Boolean);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  navLinks={navLinks}
+  footerLinks={footerLinks}
+  siteName={siteName}
+>
+  <ReadingProgress />
+  <section class="docs-shell">
+    <aside class="docs-sidebar">
+      <div class="docs-sidebar__inner">
+        <p class="eyebrow">Chapters</p>
+        {docSections.map((group) => (
+          <details class="docs-group" open={group.title === section}>
+            <summary>
+              <span>{group.eyebrow}</span>
+              <strong>{group.title}</strong>
+            </summary>
+            <div class="docs-group__links">
+              {group.items.map((item) => (
+                <a
+                  href={withBase(item.href)}
+                  class:list={['docs-link', item.href === currentPath && 'is-active']}
+                >
+                  <strong>{item.title}</strong>
+                  <span>{item.description}</span>
+                </a>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+    </aside>
+
+    <article class="doc-article">
+      <div class="doc-ribbon" aria-hidden="true"></div>
+      <div class="doc-article__inner" data-doc-shell>
+        <nav class="breadcrumbs" aria-label="Breadcrumbs">
+          <a href={withBase('/')}>Makimono</a>
+          {breadcrumbParts.map((part, index) => (
+            <>
+              <span>/</span>
+              <span>{index === breadcrumbParts.length - 1 ? title : part.replace(/-/g, ' ')}</span>
+            </>
+          ))}
+        </nav>
+        <p class="eyebrow">{section}</p>
+        <h1 class="doc-title">{title}</h1>
+        <p class="doc-lead">{description}</p>
+        <slot />
+      </div>
+    </article>
+
+    <aside class="docs-aside">
+      <TableOfContents headings={headings} />
+    </aside>
+  </section>
+</BaseLayout>
+
+<script>
+  async function initDocMotion() {
+    const shell = document.querySelector('[data-doc-shell]');
+    if (!(shell instanceof HTMLElement)) return;
+
+    const { loadGsapWithScrollTrigger } = await import('../utils/animations');
+    const loaded = await loadGsapWithScrollTrigger();
+    if (!loaded) return;
+
+    const { gsap, ScrollTrigger } = loaded;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.doc-title, .doc-lead, .doc-body > *',
+        { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.75, stagger: 0.08, ease: 'power3.out' },
+      );
+    }, shell);
+
+    const codeBlocks = document.querySelectorAll('.doc-body pre');
+    codeBlocks.forEach((pre) => {
+      if (pre.parentElement?.classList.contains('code-shell')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-shell';
+      const button = document.createElement('button');
+      button.className = 'code-copy';
+      button.type = 'button';
+      button.textContent = 'Copy';
+      button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        button.textContent = 'Copied';
+        window.setTimeout(() => {
+          button.textContent = 'Copy';
+        }, 1000);
+      });
+      pre.parentElement?.insertBefore(wrapper, pre);
+      wrapper.append(button, pre);
+    });
+
+    document.addEventListener('astro:before-swap', () => {
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      ctx.revert();
+    }, { once: true });
+  }
+
+  document.addEventListener('astro:page-load', initDocMotion);
+  initDocMotion();
+</script>
